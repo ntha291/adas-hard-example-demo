@@ -1,0 +1,130 @@
+[
+  {
+    "img": "0001_8d091799-5c28a01c.jpg",
+    "rank": 1,
+    "kind": "label",
+    "hard_score": 7.48,
+    "meta": "night · clear · FN:29 FP:10 Cls:0",
+    "note": "Thiếu nhãn GT: nhiều người đi bộ thật ở Times Square ban đêm chưa được gán nhãn (FP đỏ trùng người) và box chồng dày"
+  },
+  {
+    "img": "0002_3100e8a0-baaeb277.jpg",
+    "rank": 2,
+    "kind": "hard",
+    "hard_score": 6.84,
+    "meta": "daytime · clear · FN:11 FP:0 Cls:1",
+    "note": "Lỗi model: hàng dài 9 xe buýt trường học đỗ xếp lớp ở xa góc phải bị che khuất một phần"
+  },
+  {
+    "img": "0003_20a22b8a-22544ea2.jpg",
+    "rank": 3,
+    "kind": "hard",
+    "hard_score": 6.81,
+    "meta": "night · clear · FN:12 FP:0 Cls:7",
+    "note": "Lỗi model: ban đêm thiếu sáng dưới cầu vượt, bỏ sót và nhầm class dãy xe tải USPS đỗ san sát"
+  },
+  {
+    "img": "0004_77622219-fac88636.jpg",
+    "rank": 4,
+    "kind": "hard",
+    "hard_score": 6.16,
+    "meta": "night · clear · FN:11 FP:6 Cls:2",
+    "note": "Lỗi model: ban đêm rất tối dưới cầu vượt, bỏ sót dãy xe tải đỗ xa và báo nhầm ánh đèn trần"
+  },
+  {
+    "img": "0005_0af07355-56e42b91.jpg",
+    "rank": 5,
+    "kind": "label",
+    "hard_score": 5.95,
+    "meta": "daytime · undefined · FN:7 FP:1 Cls:3",
+    "note": "Sai class GT: xe van/tải giao hàng đỗ dọc đường bị GT gán nhầm thành bus khiến model nhận đúng truck/car bị phạt"
+  },
+  {
+    "img": "0006_2eb8f860-675294f5.jpg",
+    "rank": 6,
+    "kind": "label",
+    "hard_score": 5.32,
+    "meta": "daytime · undefined · FN:17 FP:5 Cls:5",
+    "note": "Sai class GT: 4 ô tô con/taxi rõ ràng giữa đường bị GT gán sai class (hộp cam fp_cls car trên chính ô tô con)"
+  },
+  {
+    "img": "0007_3ef7bb72-f5d465ea.jpg",
+    "rank": 7,
+    "kind": "label",
+    "hard_score": 4.86,
+    "meta": "dawn/dusk · clear · FN:6 FP:3 Cls:4",
+    "note": "Sai class GT: ngược sáng mạnh nhưng GT gán lẫn bus/truck cho xe van thương mại sát camera và thiếu 1 xe con bên trái"
+  },
+  {
+    "img": "0008_76789cf3-03f67495.jpg",
+    "rank": 8,
+    "kind": "label",
+    "hard_score": 4.82,
+    "meta": "night · clear · FN:11 FP:4 Cls:0",
+    "note": "Thiếu nhãn GT: nhiều người đi bộ thật trên vỉa hè ban đêm bị bỏ sót nhãn GT (model báo đúng nhưng tính FP đỏ)"
+  },
+  {
+    "img": "0009_351e2c4f-fbe8d451.jpg",
+    "rank": 9,
+    "kind": "hard",
+    "hard_score": 4.73,
+    "meta": "night · clear · FN:7 FP:6 Cls:3",
+    "note": "Lỗi model: ngã tư ban đêm mờ chuyển động và chói đèn, bỏ sót/nhầm class xe tải và người đi bộ vỉa hè"
+  },
+  {
+    "img": "0010_07ff4e00-cf1132c1.jpg",
+    "rank": 10,
+    "kind": "hard",
+    "hard_score": 4.72,
+    "meta": "daytime · overcast · FN:10 FP:1 Cls:3",
+    "note": "Lỗi model: bỏ sót người đi bộ nhỏ ở xa trên vỉa hè và nhầm class giữa xe tải thùng và xe buýt góc phải"
+  },
+  {
+    "img": "0011_5581cf63-e5b367c9.jpg",
+    "rank": 11,
+    "kind": "label",
+    "hard_score": 4.67,
+    "meta": "daytime · undefined · FN:17 FP:7 Cls:1",
+    "note": "Thiếu nhãn GT: ngã tư đông người, nhiều người đi bộ thật trên vỉa hè không được gán nhãn GT"
+  },
+  {
+    "img": "0012_b0fa33cf-8d19d416.jpg",
+    "rank": 12,
+    "kind": "hard",
+    "hard_score": 4.66,
+    "meta": "daytime · undefined · FN:17 FP:4 Cls:0",
+    "note": "Lỗi model: đám đông người đi bộ bị che khuất chồng chéo trong bóng râm vỉa hè trái và phía xa"
+  },
+  {
+    "img": "0013_a1babb9f-5baef01e.jpg",
+    "rank": 13,
+    "kind": "label",
+    "hard_score": 4.61,
+    "meta": "daytime · rainy · FN:8 FP:3 Cls:1",
+    "note": "Sai class GT: ki-ốt/quầy bên đường giữa ảnh bị GT gán nhầm thành bus/truck gây lỗi phân loại trời mưa"
+  },
+  {
+    "img": "0014_83544d3d-d0bb95fa.jpg",
+    "rank": 14,
+    "kind": "hard",
+    "hard_score": 4.57,
+    "meta": "daytime · undefined · FN:5 FP:0 Cls:2",
+    "note": "Lỗi model: phản chiếu kính lái rất nặng (logo in ngược) kèm mờ chuyển động mạnh làm bỏ sót xe tải và xe buýt"
+  },
+  {
+    "img": "0016_2ca868dc-6887f5d1.jpg",
+    "rank": 16,
+    "kind": "hard",
+    "hard_score": 4.47,
+    "meta": "daytime · clear · FN:6 FP:2 Cls:0",
+    "note": "Lỗi model: 6 xe tải thùng đỗ sau hàng rào lưới mắt cáo che chắn toàn bộ khung hình"
+  },
+  {
+    "img": "0019_ad519a6f-0c3c6c2b.jpg",
+    "rank": 19,
+    "kind": "hard",
+    "hard_score": 4.36,
+    "meta": "night · clear · FN:11 FP:4 Cls:4",
+    "note": "Lỗi model: ban đêm đèn pha chói lóa, nhầm class giữa bus/truck ở xa và bỏ sót người đi bộ tối màu"
+  }
+]

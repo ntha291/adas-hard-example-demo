@@ -1,0 +1,78 @@
+{
+  "models": [
+    "Nhánh 3 · R3_mix70_4k ★ Best (73.66%)",
+    "Nhánh 2 · scen2_E3_mix70 (73.05%)",
+    "Nhánh 1 · scen1_E3_mix70 (72.86%)",
+    "R0 · Baseline M0 (71.85%)"
+  ],
+  "available": {
+    "Nhánh 3 · R3_mix70_4k ★ Best (73.66%)": true,
+    "Nhánh 2 · scen2_E3_mix70 (73.05%)": true,
+    "Nhánh 1 · scen1_E3_mix70 (72.86%)": true,
+    "R0 · Baseline M0 (71.85%)": true
+  },
+  "onnx_paths": {
+    "Nhánh 3 · R3_mix70_4k ★ Best (73.66%)": "./models/r3_mix70_4k.onnx",
+    "Nhánh 2 · scen2_E3_mix70 (73.05%)": "./models/scen2_e3_mix70.onnx",
+    "Nhánh 1 · scen1_E3_mix70 (72.86%)": "./models/scen1_e3_mix70.onnx",
+    "R0 · Baseline M0 (71.85%)": "./models/baseline.onnx"
+  },
+  "size_mb": {
+    "Nhánh 3 · R3_mix70_4k ★ Best (73.66%)": 77.9,
+    "Nhánh 2 · scen2_E3_mix70 (73.05%)": 77.9,
+    "Nhánh 1 · scen1_E3_mix70 (72.86%)": 77.9,
+    "R0 · Baseline M0 (71.85%)": 77.9
+  },
+  "default_model": "Nhánh 3 · R3_mix70_4k ★ Best (73.66%)",
+  "baseline_model": "R0 · Baseline M0 (71.85%)",
+  "unc_thresh": 2.05,
+  "onnx_imgsz": 640,
+  "min_conf": 0.05,
+  "nms_iou": 0.70,
+  "max_det": 300,
+  "class_weights": {
+    "pedestrian": 0.8368,
+    "car": 0.2792,
+    "truck": 1.2904,
+    "bus": 1.9959,
+    "traffic sign": 0.5979
+  },
+  "model_meta": {
+    "Nhánh 3 · R3_mix70_4k ★ Best (73.66%)": {
+      "short": "R3_mix70_4k",
+      "branch": "Nhánh 3 (Tích lũy chống quên)",
+      "round": "Vòng 3",
+      "map50": 73.66,
+      "map": 49.89,
+      "test_hard": 73.93,
+      "color": "#059669"
+    },
+    "Nhánh 2 · scen2_E3_mix70 (73.05%)": {
+      "short": "scen2_E3_mix70",
+      "branch": "Nhánh 2 (Quỹ đạo độc lập)",
+      "round": "Vòng 2",
+      "map50": 73.05,
+      "map": 49.31,
+      "test_hard": 73.33,
+      "color": "#0d9488"
+    },
+    "Nhánh 1 · scen1_E3_mix70 (72.86%)": {
+      "short": "scen1_E3_mix70",
+      "branch": "Nhánh 1 (Cố định mốc E2)",
+      "round": "Vòng 2",
+      "map50": 72.86,
+      "map": 49.18,
+      "test_hard": 73.10,
+      "color": "#2563eb"
+    },
+    "R0 · Baseline M0 (71.85%)": {
+      "short": "Baseline M0",
+      "branch": "Vòng 0 (Mốc khởi đầu)",
+      "round": "Vòng 0",
+      "map50": 71.85,
+      "map": 48.21,
+      "test_hard": 71.98,
+      "color": "#64748b"
+    }
+  }
+}

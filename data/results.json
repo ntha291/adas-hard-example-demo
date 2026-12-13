@@ -1,0 +1,604 @@
+{
+  "kpi": [
+    {
+      "label": "mAP@50 (All · Champion)",
+      "value": "71.85% → 73.66%",
+      "sub": "+1.81% vs Baseline (Nhánh 3 · R3_mix70_4k)"
+    },
+    {
+      "label": "Night (Ban đêm · 3.910 ảnh)",
+      "value": "66.52% → 68.62%",
+      "sub": "+2.10% lát cắt đêm · test_hard 73.93%"
+    },
+    {
+      "label": "Class hiếm (Truck / Bus)",
+      "value": "+2.56% / +1.97%",
+      "sub": "AP@50: Truck 64.13% · Bus 60.28%"
+    },
+    {
+      "label": "Bootstrap 95% CI & Tốc độ",
+      "value": "p = 0.000 · 60.6 FPS",
+      "sub": "D_dev khớp Top-1 · A100 E2E FP16 (44.05 MB)"
+    }
+  ],
+  "slices": [
+    "all",
+    "test_hard",
+    "night",
+    "rain_snow",
+    "has_rare",
+    "test_normal"
+  ],
+  "slice_labels": [
+    "All (9.972)",
+    "Test Hard (7.108)",
+    "Night (3.910)",
+    "Rain/Snow (1.501)",
+    "Has Rare (3.464)",
+    "Test Normal (2.864)"
+  ],
+  "experiments": {
+    "E0_continue": [
+      71.47,
+      71.58,
+      65.9,
+      70.51,
+      72.53,
+      82.17
+    ],
+    "E1_random": [
+      72.17,
+      72.39,
+      66.92,
+      71.09,
+      73.24,
+      82.67
+    ],
+    "E2_hard100": [
+      72.79,
+      73.32,
+      67.32,
+      71.38,
+      74.62,
+      83.19
+    ],
+    "E3_mix70": [
+      72.64,
+      73.06,
+      67.16,
+      71.46,
+      74.3,
+      83.02
+    ],
+    "E4_mix50": [
+      72.62,
+      72.97,
+      67.39,
+      71.45,
+      74.06,
+      83.07
+    ],
+    "E5_uncertainty": [
+      72.47,
+      72.67,
+      66.51,
+      71.4,
+      73.71,
+      83.1
+    ]
+  },
+  "branch_winners": {
+    "labels": [
+      "All (9.972)",
+      "test_hard",
+      "Night",
+      "Rain/Snow",
+      "AP50 Truck",
+      "AP50 Bus"
+    ],
+    "datasets": [
+      {
+        "label": "R0 · Baseline M0 (71.85%)",
+        "color": "#94a3b8",
+        "data": [
+          71.85,
+          71.98,
+          66.52,
+          70.64,
+          61.57,
+          58.31
+        ]
+      },
+      {
+        "label": "Nhánh 1 · scen1_E3_mix70 (72.86%)",
+        "color": "#2563eb",
+        "data": [
+          72.86,
+          73.1,
+          67.86,
+          71.65,
+          63.69,
+          58.16
+        ]
+      },
+      {
+        "label": "Nhánh 2 · scen2_E3_mix70 (73.05%)",
+        "color": "#0d9488",
+        "data": [
+          73.05,
+          73.33,
+          67.62,
+          72.18,
+          63.47,
+          59.34
+        ]
+      },
+      {
+        "label": "Nhánh 3 · R3_mix70_4k ★ (73.66%)",
+        "color": "#059669",
+        "data": [
+          73.66,
+          73.93,
+          68.62,
+          72.13,
+          64.13,
+          60.28
+        ]
+      }
+    ]
+  },
+  "rounds": {
+    "labels": [
+      "R0 Baseline",
+      "R1 E2_hard100",
+      "R2 R2_mix70_4k",
+      "R3 R3_mix70_4k"
+    ],
+    "map50": [
+      71.85,
+      72.79,
+      73.43,
+      73.66
+    ],
+    "test_hard": [
+      71.98,
+      73.32,
+      73.7,
+      73.93
+    ],
+    "night": [
+      66.52,
+      67.32,
+      68.12,
+      68.62
+    ]
+  },
+  "per_class": {
+    "labels": [
+      "pedestrian",
+      "car",
+      "truck",
+      "bus",
+      "traffic sign"
+    ],
+    "baseline": [
+      75.31,
+      87.91,
+      61.57,
+      58.31,
+      76.17
+    ],
+    "n1": [
+      76.31,
+      88.53,
+      63.69,
+      58.16,
+      77.6
+    ],
+    "n2": [
+      76.43,
+      88.56,
+      63.47,
+      59.34,
+      77.45
+    ],
+    "r3": [
+      76.91,
+      88.8,
+      64.13,
+      60.28,
+      78.19
+    ]
+  },
+  "branch_tables": [
+    {
+      "id": "foundation",
+      "badge": "Nền tảng · R0–R1",
+      "title": "Nền tảng: Vòng 0 (Baseline M0) & Vòng 1 (E0–E5)",
+      "subtitle": "Cùng khởi tạo từ Baseline M0 (10.000 D_base, 50 epochs) → Vòng 1 chọn 2.000 ảnh từ D_pool (25 epochs, lr0=0.0008, batch=8).",
+      "takeaway": "E2_hard100 thắng Vòng 1 (72.79%, +0.94 vs M0, +0.63 vs E1_random, p=0.000), nhưng truck giảm nhẹ -0.70% do không có replay ảnh dễ. Cả 4 phương pháp mining (E2–E5) đều vượt E1_random có ý nghĩa thống kê (p ≤ 0.008).",
+      "winner_exps": [
+        "E2_hard100"
+      ],
+      "columns": [
+        "Vòng",
+        "Thí nghiệm",
+        "Mới / Dễ",
+        "mAP@50",
+        "Δ vs M0",
+        "mAP@50:95",
+        "test_hard",
+        "test_normal",
+        "night",
+        "rain_snow",
+        "truck",
+        "bus",
+        "Ghi chú & Bootstrap 95% CI"
+      ],
+      "rows": [
+        [
+          "R0",
+          "baseline",
+          "10.000 / –",
+          "71.85",
+          "0.00",
+          "48.21",
+          "71.98",
+          "82.32",
+          "66.52",
+          "70.64",
+          "61.57",
+          "58.31",
+          "Mốc chung (A100, 49/50 ep, 4.09h)"
+        ],
+        [
+          "R1",
+          "E0_continue",
+          "0 / 2.000 D_base",
+          "71.47",
+          "-0.38",
+          "47.92",
+          "71.58",
+          "82.17",
+          "65.90",
+          "70.51",
+          "60.32",
+          "58.21",
+          "Đối chứng (overfit nhẹ); Δ vs E1 = -0.70 [-1.01, -0.50]"
+        ],
+        [
+          "R1",
+          "E1_random",
+          "2.000 rand / 0",
+          "72.17",
+          "+0.32",
+          "48.76",
+          "72.39",
+          "82.67",
+          "66.92",
+          "71.09",
+          "62.35",
+          "57.68",
+          "Đối chứng ngẫu nhiên (+0.31 vs M0, p=0.004)"
+        ],
+        [
+          "R1",
+          "E2_hard100",
+          "2.000 hard / 0",
+          "72.79",
+          "+0.94",
+          "49.09",
+          "73.32",
+          "83.19",
+          "67.32",
+          "71.38",
+          "60.87",
+          "60.92",
+          "★ Winner R1; Δ vs E1 = +0.63 [+0.35, +0.90] (p=0.000 ✔)"
+        ],
+        [
+          "R1",
+          "E3_mix70",
+          "1.400 / 600 D_base",
+          "72.64",
+          "+0.79",
+          "48.97",
+          "73.06",
+          "83.02",
+          "67.16",
+          "71.46",
+          "61.46",
+          "60.10",
+          "Δ vs E1 = +0.48 [+0.22, +0.71] (p=0.000 ✔)"
+        ],
+        [
+          "R1",
+          "E4_mix50",
+          "1.000 / 1.000 D_base",
+          "72.62",
+          "+0.77",
+          "48.79",
+          "72.97",
+          "83.07",
+          "67.39",
+          "71.45",
+          "61.08",
+          "60.32",
+          "Δ vs E1 = +0.46 [+0.19, +0.73] (p=0.002 ✔)"
+        ],
+        [
+          "R1",
+          "E5_uncertainty",
+          "1.400 unc / 600",
+          "72.47",
+          "+0.62",
+          "48.87",
+          "72.67",
+          "83.10",
+          "66.51",
+          "71.40",
+          "61.90",
+          "58.63",
+          "Label-free; Δ vs E1 = +0.30 [+0.07, +0.52] (p=0.008 ✔)"
+        ]
+      ]
+    },
+    {
+      "id": "branch1",
+      "badge": "Nhánh 1 · Kịch bản 1",
+      "title": "Nhánh 1 — Đánh giá cố định mốc (Controlled Step-wise Ablation)",
+      "subtitle": "Init chung từ Winner Vòng 1 (round_1/E2_hard100 = 72.79%), re-mine 1 lần trên phần pool còn lại, +2.000 ảnh, 25 ep, lr0=0.0008 (không replay R1).",
+      "takeaway": "scen1_E3_mix70 đạt cao nhất Nhánh 1 (72.86%), nhưng cả 4 biến thể đều đi ngang quanh mốc R1 E2_hard100 (72.79%, p=0.312–0.902). Truck hồi phục mạnh (+2.1–2.8%), song bus tụt (60.92 → 56.65–59.15%) do không có replay V1.",
+      "winner_exps": [
+        "scen1_E3_mix70"
+      ],
+      "columns": [
+        "Vòng",
+        "Thí nghiệm",
+        "Mới / Dễ",
+        "mAP@50",
+        "Δ vs R1 E2",
+        "Δ vs M0",
+        "mAP@50:95",
+        "test_hard",
+        "night",
+        "rain_snow",
+        "truck",
+        "bus",
+        "Ghi chú & Bootstrap 95% CI"
+      ],
+      "rows": [
+        [
+          "R2",
+          "scen1_E3_mix70",
+          "1.400 / 600 D_base",
+          "72.86",
+          "+0.07",
+          "+1.01",
+          "49.18",
+          "73.10",
+          "67.86",
+          "71.65",
+          "63.69",
+          "58.16",
+          "★ Top Nhánh 1; vs R1 E2 = +0.07 [-0.21, +0.36] (p=0.312)"
+        ],
+        [
+          "R2",
+          "scen1_E1_random",
+          "2.000 rand / 0",
+          "72.77",
+          "-0.02",
+          "+0.92",
+          "49.07",
+          "72.94",
+          "67.90",
+          "71.11",
+          "62.95",
+          "59.15",
+          "Đối chứng ngẫu nhiên từ E2; vs R1 E2 = -0.02 [-0.28, +0.23]"
+        ],
+        [
+          "R2",
+          "scen1_E4_mix50",
+          "1.000 / 1.000 D_base",
+          "72.62",
+          "-0.17",
+          "+0.77",
+          "48.98",
+          "72.78",
+          "67.22",
+          "71.46",
+          "63.60",
+          "57.35",
+          "Mới bổ sung 50:50; vs R1 E2 = -0.18 [-0.48, +0.11] (p=0.880)"
+        ],
+        [
+          "R2",
+          "scen1_E2_hard100",
+          "2.000 hard / 0",
+          "72.61",
+          "-0.18",
+          "+0.76",
+          "49.05",
+          "72.88",
+          "67.62",
+          "71.34",
+          "63.36",
+          "56.65",
+          "100% hard V2 bị quên bus (56.65%); dùng chung cho Nhánh 2*"
+        ]
+      ]
+    },
+    {
+      "id": "branch2",
+      "badge": "Nhánh 2 · Kịch bản 2",
+      "title": "Nhánh 2 — Các luồng tích lũy độc lập (Independent Multi-round Trajectories)",
+      "subtitle": "Mỗi chiến lược train nối tiếp từ chính checkpoint Vòng 1 tương ứng (+2.000 ảnh/vòng, tổng 4.000 ảnh, 25 ep, lr0=0.0008).",
+      "takeaway": "scen2_E3_mix70 (73.05%) là Winner của cả Nhánh 1 & Nhánh 2 — luồng 2k duy nhất tăng trưởng có ý nghĩa thống kê qua 2 vòng (71.85 → 72.64 → 73.05%, p=0.000) và dẫn đầu lát cắt rain_snow (72.18%).",
+      "winner_exps": [
+        "scen2_E3_mix70"
+      ],
+      "columns": [
+        "Vòng",
+        "Thí nghiệm",
+        "Init (R1)",
+        "R1 mAP@50",
+        "R2 mAP@50",
+        "Δ (R2−R1)",
+        "Δ vs M0",
+        "mAP@50:95",
+        "test_hard",
+        "rain_snow",
+        "truck",
+        "bus",
+        "Ghi chú & Bootstrap 95% CI"
+      ],
+      "rows": [
+        [
+          "R2",
+          "scen2_E3_mix70",
+          "E3_mix70",
+          "72.64",
+          "73.05",
+          "+0.41",
+          "+1.20",
+          "49.31",
+          "73.33",
+          "72.18",
+          "63.47",
+          "59.34",
+          "★ Winner N1 & N2; +0.41 vs R1 E3 (p=0.000 ✔), +0.75 vs scen2_E1 (p=0.000 ✔)"
+        ],
+        [
+          "R2",
+          "scen1_E2_hard100*",
+          "E2_hard100",
+          "72.79",
+          "72.61",
+          "-0.18",
+          "+0.76",
+          "49.05",
+          "72.88",
+          "71.34",
+          "63.36",
+          "56.65",
+          "*Trùng đầu vào 100% với scen1_E2_hard100; tụt nhẹ do sốc phân phối"
+        ],
+        [
+          "R2",
+          "scen2_E4_mix50",
+          "E4_mix50",
+          "72.62",
+          "72.43",
+          "-0.19",
+          "+0.58",
+          "48.78",
+          "72.68",
+          "71.06",
+          "62.95",
+          "57.57",
+          "Tỷ lệ 50:50 không đủ mật độ ca khó; vs scen2_E1 = +0.13 (p=0.146)"
+        ],
+        [
+          "R2",
+          "scen2_E1_random",
+          "E1_random",
+          "72.17",
+          "72.30",
+          "+0.13",
+          "+0.45",
+          "48.74",
+          "72.46",
+          "71.12",
+          "61.23",
+          "59.45",
+          "Dừng sớm 11/25 ep (best ep 1); +0.13 vs R1 E1 (p=0.156, NS)"
+        ]
+      ]
+    },
+    {
+      "id": "branch3",
+      "badge": "Nhánh 3 · Champion #1",
+      "title": "Nhánh 3 — Lộ trình tích lũy chống quên (Cumulative Hard-Replay Active Learning)",
+      "subtitle": "Nhánh p1/round2-test-normal-demo: Mở rộng +4.000 mẫu khó mới mỗi vòng kết hợp giữ 50% ảnh khó vòng cũ + 1.000 D_base và giảm dần LR (8e-4 → 4e-4 → 2.5e-4).",
+      "takeaway": "Khắc phục triệt để lỗi quên: R2_mix70_4k PASS 3/3 Release Gate (+0.64 vs R1, truck +2.89), R3_mix70_4k đạt đỉnh 73.66% (+1.81 vs M0, night 68.62%, D_dev 74.86%, 60.6 FPS FP16 A100) rồi dừng do chạm vùng bão hòa.",
+      "winner_exps": [
+        "R2_mix70_4k",
+        "R3_mix70_4k"
+      ],
+      "columns": [
+        "Vòng",
+        "Thí nghiệm",
+        "Dữ liệu (Mới / Replay)",
+        "mAP@50",
+        "Δ vs M0",
+        "mAP@50:95",
+        "test_hard",
+        "test_normal",
+        "night",
+        "truck",
+        "bus",
+        "Ghi chú & Release Gate"
+      ],
+      "rows": [
+        [
+          "R0",
+          "baseline",
+          "10.000 D_base / –",
+          "71.85",
+          "0.00",
+          "48.21",
+          "71.98",
+          "82.32",
+          "66.52",
+          "61.57",
+          "58.31",
+          "Mốc khởi đầu (49/50 ep, batch=16, 4.09h A100)"
+        ],
+        [
+          "R1",
+          "E2_hard100",
+          "2.000 khó mới / 0",
+          "72.79",
+          "+0.94",
+          "49.09",
+          "73.32",
+          "83.19",
+          "67.32",
+          "60.87",
+          "60.92",
+          "Winner R1; truck tụt -0.70% do 0 replay (25 ep, lr0=0.0008)"
+        ],
+        [
+          "R2",
+          "R2_mix70_4k",
+          "4.000 mới / 1.000 R1 + 1.000 D_base",
+          "73.43",
+          "+1.58",
+          "49.69",
+          "73.70",
+          "83.68",
+          "68.12",
+          "63.76",
+          "59.78",
+          "PASS 3/3 Gate; +0.64 vs R1 (p=0.000 ✔), truck +2.89%, 20 ep, lr0=0.0004"
+        ],
+        [
+          "R3",
+          "R3_mix70_4k",
+          "4.000 mới / 3.000 R1&R2 + 1.000 D_base",
+          "73.66",
+          "+1.81",
+          "49.89",
+          "73.93",
+          "83.63",
+          "68.62",
+          "64.13",
+          "60.28",
+          "🏆 Champion #1; +0.23 vs R2 (p=0.006 ✔), D_dev=74.86%, 60.6 FPS FP16"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hard Example Fine-Tuning · ADAS Data Engine (BDD100K · YOLO26m)</title>
+<style>
+:root{
+  --bg:#f8fafc;--card:#ffffff;--card2:#f1f5f9;--bd:#e2e8f0;--bd2:#cbd5e1;
+  --tx:#0f172a;--tx2:#475569;--mu:#64748b;
+  --ac:#1d4ed8;--ac-hv:#1e40af;--ac-soft:#eff6ff;--ac-bd:#bfdbfe;
+  --ok:#047857;--ok-soft:#ecfdf5;--ok-bd:#a7f3d0;
+  --bad:#b91c1c;--warn:#b45309;
+  --sh:0 1px 3px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.04);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+
+/* Header */
+header{
+  display:flex;gap:14px;align-items:center;padding:10px 24px;
+  border-bottom:1px solid var(--bd);position:sticky;top:0;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(8px);z-index:20;flex-wrap:wrap;
+}
+.brand{display:flex;flex-direction:column;gap:1px}
+.brand b{font-size:16px;letter-spacing:-.2px;color:var(--ac)}
+.brand span{font-size:12px;color:var(--mu)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+nav button,.chip{
+  background:transparent;border:1px solid transparent;color:var(--tx2);
+  padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;font-weight:500;transition:.15s;
+}
+nav button:hover{background:var(--card2);color:var(--tx)}
+nav button.on{background:var(--ac-soft);color:var(--ac);border-color:var(--ac-bd);font-weight:600}
+.chip{border-color:var(--bd2);background:var(--card);font-size:13.5px}
+.chip:hover{border-color:var(--ac);color:var(--ac)}
+.chip.on{background:var(--ac);color:#ffffff;border-color:var(--ac);font-weight:600}
+.btn-print{
+  background:var(--ac);color:#ffffff;border:none;padding:7px 14px;border-radius:8px;
+  font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;
+}
+.btn-print:hover{background:var(--ac-hv)}
+
+main{max-width:1280px;margin:0 auto;padding:20px 20px 44px}
+.pg{display:none}.pg.on{display:block}
+
+/* Hero Banner */
+.hero{
+  background:linear-gradient(125deg,#0b132b 0%,#0f294a 52%,#0d5c63 85%,#0f766e 100%);
+  color:#ffffff;border-radius:16px;padding:22px 26px;margin-bottom:18px;
+  box-shadow:0 10px 28px rgba(15,23,42,.12);
+}
+.hero-pill{
+  display:inline-block;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:600;
+  letter-spacing:.3px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+  color:#e0f2fe;margin-bottom:8px;
+}
+.hero h1{margin:0 0 8px;font-size:23px;line-height:1.25;letter-spacing:-.3px}
+.hero p{margin:0 0 12px;color:#cbd5e1;font-size:14.5px;max-width:940px}
+.hero-meta{
+  display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:#e2e8f0;
+  padding-top:10px;border-top:1px solid rgba(255,255,255,.14);
+}
+.hero-meta b{color:#ffffff}
+.hero code{
+  background:rgba(255,255,255,.14);color:#e0f2fe;border:1px solid rgba(255,255,255,.18);
+  padding:1px 6px;border-radius:5px;
+}
+
+/* Cards & Controls */
+.card{
+  background:var(--card);border:1px solid var(--bd);border-radius:12px;
+  padding:16px;margin-bottom:14px;box-shadow:var(--sh);
+}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+label{color:var(--tx2);font-size:13px;font-weight:500}
+select,input[type=file]{
+  background:var(--card);color:var(--tx);border:1px solid var(--bd2);
+  border-radius:8px;padding:6px 10px;font:inherit;
+}
+select:focus{outline:2px solid var(--ac-bd);border-color:var(--ac)}
+input[type=range]{accent-color:var(--ac);cursor:pointer}
+h2{margin:0 0 8px;font-size:18px;color:var(--tx)}
+h3{margin:0;font-size:15px;color:var(--tx)}
+.mu{color:var(--mu);font-size:13px}
+.badge{
+  display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;
+  font-weight:600;background:var(--ac-soft);border:1px solid var(--ac-bd);color:var(--ac);
+}
+.badge.ok{color:var(--ok);border-color:var(--ok-bd);background:var(--ok-soft)}
+.badge.teal{color:#0f766e;border-color:#99f6e4;background:#f0fdfa}
+
+/* Model quick pills */
+.mpills{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.mpill{
+  background:var(--card2);border:1.5px solid var(--bd2);color:var(--tx);
+  padding:6px 12px;border-radius:9px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;transition:.15s;
+}
+.mpill:hover{border-color:var(--ac);color:var(--ac)}
+.mpill.on{background:var(--ac);border-color:var(--ac);color:#ffffff;box-shadow:0 2px 8px rgba(29,78,216,.2)}
+
+/* Sample Strip */
+#strip{display:flex;gap:10px;overflow-x:auto;padding:8px 2px 4px}
+.thumb{
+  position:relative;flex:0 0 auto;border-radius:8px;overflow:hidden;
+  border:2px solid var(--bd);cursor:pointer;background:var(--card2);transition:.15s;
+}
+.thumb img{height:68px;width:121px;object-fit:cover;display:block}
+.thumb span{
+  position:absolute;left:4px;bottom:4px;background:rgba(15,23,42,.84);
+  color:#ffffff;font-size:10.5px;padding:1px 6px;border-radius:4px;
+}
+.thumb:hover{border-color:#94a3b8}
+.thumb.on{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-bd)}
+
+/* Compare Viewport */
+#view.side{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#view canvas{width:100%;border-radius:8px;display:block;background:#0f172a;border:1px solid var(--bd)}
+#view.slide{position:relative;user-select:none;touch-action:none;cursor:ew-resize;border-radius:8px;overflow:hidden;border:1px solid var(--bd)}
+#view.slide #cb{position:relative;z-index:1;border:none}
+#view.slide #ca{position:absolute;top:0;left:0;width:100%;height:100%;z-index:2;pointer-events:none;border:none}
+#sline{
+  display:none;position:absolute;top:0;bottom:0;width:2px;background:#38bdf8;
+  box-shadow:0 0 10px rgba(56,189,248,.95);z-index:3;pointer-events:none;
+}
+#sline::after{
+  content:"◀ ▶";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:#1d4ed8;color:#ffffff;font-size:10px;font-weight:700;border:2px solid #ffffff;
+  padding:4px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.sbadge{
+  display:none;position:absolute;top:10px;z-index:4;padding:3px 9px;border-radius:6px;
+  font-size:11.5px;font-weight:700;background:rgba(15,23,42,.84);border:1px solid rgba(255,255,255,.22);
+  pointer-events:none;
+}
+#view.slide #sline,#view.slide .sbadge{display:block}
+.sbadge.l{left:10px;color:#e2e8f0}.sbadge.r{right:10px;color:#38bdf8}
+.tg{font-size:12.5px;color:var(--tx2);margin:0 0 8px}
+.tgs{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.legend-bar{
+  display:flex;gap:16px;flex-wrap:wrap;align-items:center;
+  padding:8px 12px;background:var(--card2);border-radius:8px;font-size:12.5px;color:var(--tx2);margin:10px 0 4px;
+}
+.dash-ico{display:inline-block;width:14px;height:10px;border:2px dashed #0f172a;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* Tables & Banner */
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th{color:var(--mu);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;background:var(--card2)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td:last-child,th:last-child{white-space:normal;text-align:left}
+tr.win{background:var(--ok-soft)}
+tr.win td:nth-child(2){color:var(--ok);font-weight:700}
+tr.active-m{background:var(--ac-soft)}
+tr.active-m td:first-child{color:var(--ac);font-weight:700}
+.up{color:var(--ok);font-weight:700}.dn{color:var(--bad);font-weight:700}
+#unc{
+  padding:11px 14px;border-radius:8px;font-weight:600;margin-top:12px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+}
+.hard{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+.easy{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok-bd)}
+
+/* KPI & Charts */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.kpi{margin-bottom:0}
+.kpi .klab{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mu)}
+.kpi b{display:block;font-size:23px;color:var(--ac);margin:4px 0 2px;letter-spacing:-.3px}
+.kpi:nth-child(even) b{color:var(--ok)}
+.kpi .sub{color:var(--tx2);font-size:12.5px;font-weight:500}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px;margin-bottom:14px}
+.chart-wrap{position:relative;height:270px;margin-top:8px}
+
+/* Branch Result Cards */
+.branch-card{border-top:4px solid var(--ac)}
+.branch-card.b-branch1{border-top-color:#2563eb}
+.branch-card.b-branch2{border-top-color:#0d9488}
+.branch-card.b-branch3{border-top-color:#059669}
+.branch-card.b-foundation{border-top-color:#64748b}
+.branch-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.takeaway{
+  margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--card2);
+  border-left:3px solid var(--ac);font-size:13px;color:var(--tx2);
+}
+
+/* Gallery */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px}
+.gcard{
+  background:var(--card);border:1px solid var(--bd);border-radius:10px;overflow:hidden;
+  cursor:pointer;transition:.15s;display:flex;flex-direction:column;
+}
+.gcard:hover{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.08)}
+.gcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0f172a}
+.gcard .gb{padding:10px 12px;font-size:12.5px;color:var(--tx2)}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px}
+.gtag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.gtag.hard{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.gtag.label{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.lg span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:13px;color:var(--tx2)}
+.lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tk{border-left:4px solid var(--ac);background:var(--ac-soft);border-color:var(--ac-bd)}
+
+/* Lightbox Modal */
+#modal{
+  display:none;position:fixed;inset:0;background:rgba(15,23,42,.75);backdrop-filter:blur(3px);
+  z-index:50;padding:20px;align-items:center;justify-content:center;
+}
+#modal.on{display:flex}
+.mbox{
+  background:var(--card);border:1px solid var(--bd);border-radius:12px;
+  max-width:1200px;width:100%;max-height:92vh;overflow:auto;padding:16px;
+  box-shadow:0 20px 50px rgba(15,23,42,.25);
+}
+.mbox img{width:100%;border-radius:8px;display:block}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.xbtn{background:var(--card2);border:1px solid var(--bd2);color:var(--tx);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:16px}
+
+/* Flow & Diagram */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.step{position:relative;background:var(--bg);box-shadow:none}
+.step .n{
+  width:28px;height:28px;border-radius:50%;background:var(--ac);color:#ffffff;
+  display:grid;place-items:center;font-weight:700;margin-bottom:8px;font-size:13.5px;
+}
+.step ul{margin:6px 0 0;padding-left:18px;color:var(--tx2);font-size:13.5px}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:40%;color:var(--ac);font-size:20px;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.pipeline-img{
+  width:100%;border-radius:10px;border:1px solid var(--bd);cursor:zoom-in;display:block;
+  margin-top:10px;transition:.15s;
+}
+.pipeline-img:hover{box-shadow:0 8px 24px rgba(15,23,42,.12)}
+code{background:var(--card2);padding:1px 5px;border-radius:4px;font-size:12.5px;color:#0f172a}
+a{color:var(--ac);text-decoration:none;font-weight:500}a:hover{text-decoration:underline}
+
+@media(max-width:740px){
+  #view.side,.charts{grid-template-columns:1fr}
+  .step::after{display:none}
+  .hero{padding:18px}
+  .hero h1{font-size:20px}
+}
+@media print{
+  header,.btn-print,#strip,#up,#tags,.mpills{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <b>🚗 Hard Example Fine-Tuning · ADAS Data Engine</b>
+    <span>BDD100K Object Detection (5-class ADAS · YOLO26m · 3 Nhánh thử nghiệm · ONNX Web)</span>
+  </div>
+  <nav id="nav">
+    <button data-p="demo" class="on">1 · Live Demo</button>
+    <button data-p="res">2 · Kết quả theo nhánh</button>
+    <button data-p="gal">3 · Hard Examples</button>
+    <button data-p="flow">4 · Pipeline &amp; Quy trình</button>
+    <button class="btn-print" onclick="window.print()" title="In hoặc xuất PDF trang hiện tại">In / Xuất PDF</button>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO BANNER -->
+  <section class="hero">
+    <span class="hero-pill">K5_L23_G053_V1 · HARD EXAMPLE FINE-TUNING · GITHUB PAGES + ONNX WEB</span>
+    <h1>Hard Example Fine-Tuning trên BDD100K — Chỉ Đào &amp; Tinh Chỉnh Trên Các Ca Khó</h1>
+    <p>Thay vì gán nhãn và huấn luyện dàn trải, nhóm định nghĩa và khai thác tự động các <b>edge case</b> mô hình làm sai hoặc phân vân (ban đêm, mưa/tuyết, class hiếm <code>truck/bus</code>, vật nhỏ/che khuất), kết hợp kiểm toán lỗi nhãn gốc và thử nghiệm <b>3 nhánh tích lũy Vòng 2–3</b> để đưa <code>YOLO26m @ 960px</code> từ <b>71.85% → 73.66% mAP@50</b> (<code>+1.81%</code>, <code>60.6 FPS</code> trên A100).</p>
+    <div class="hero-meta">
+      <span><b>Đề bài:</b> Only fine-tune using edge cases that the model gets wrong</span>
+      <span><b>Tập kiểm thử khóa cứng:</b> D_test = 9.972 ảnh (Zero-Overlap)</span>
+      <span><b>3 Model tốt nhất từng nhánh:</b> N1 <code>scen1_E3_mix70</code> (72.86%) · N2 <code>scen2_E3_mix70</code> (73.05%) · N3 <code>R3_mix70_4k</code> (73.66%)</span>
+    </div>
+  </section>
+
+  <!-- TAB 1: LIVE DEMO -->
+  <section id="demo" class="pg on">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <div>
+          <h2>Chạy thử trực tiếp: Before (Ảnh gốc không nhãn) vs. After (Ground Truth + Nhãn dự đoán)</h2>
+          <div class="mu">15 ca khó tiêu biểu hiển thị tức thì từ cache <code>960px</code>; tải ảnh riêng sẽ chạy suy luận ONNX trực tiếp ngay trên trình duyệt cho đủ cả <b>4 model (Baseline + 3 Nhánh)</b>.</div>
+        </div>
+        <span class="badge ok" id="dev-badge">Đang khởi tạo…</span>
+      </div>
+
+      <div>
+        <label>Chọn nhanh Model hiển thị trên AFTER:</label>
+        <div class="mpills" id="mpills"></div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <div style="display:none"><select id="M"></select></div>
+        <div>
+          <label>Ngưỡng Confidence: <b id="cv">0.30</b></label><br>
+          <input type="range" id="conf" min="0.05" max="0.90" step="0.05" value="0.30">
+        </div>
+        <div>
+          <label>Chế độ xem Before / After</label><br>
+          <button class="chip on" id="m1">Song song</button>
+          <button class="chip" id="m2">Kéo trượt</button>
+        </div>
+        <div style="padding-top:16px">
+          <label style="cursor:pointer"><input type="checkbox" id="gt" checked> Hiện Ground Truth trên AFTER (nét đứt trắng)</label>
+        </div>
+      </div>
+      <div class="row" id="clsbox" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <b>15 ca khó tiêu biểu nhất từ D_test (Baseline bỏ sót → R3 cải thiện rõ)</b>
+        <span id="tags"></span>
+        <span style="flex:1"></span>
+        <label>Hoặc tải ảnh riêng (ONNX trình duyệt):</label>
+        <input type="file" id="up" accept="image/jpeg,image/png,image/webp">
+      </div>
+      <div id="strip"></div>
+      <div id="sdesc" class="mu" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <div id="st" class="mu">Đang tải cấu hình và suy luận ảnh mẫu đầu tiên…</div>
+      <div id="vw" style="display:none">
+        <div class="tgs tg"><span id="la"></span><span id="lb"></span></div>
+        <div id="view" class="side">
+          <canvas id="ca"></canvas>
+          <canvas id="cb"></canvas>
+          <div id="sline"></div>
+          <span class="sbadge l">BEFORE · ẢNH GỐC</span>
+          <span class="sbadge r">AFTER · GT + NHÃN</span>
+        </div>
+        <input type="range" id="cut" min="0" max="100" value="50" style="width:100%;margin-top:8px;display:none">
+
+        <div class="legend-bar">
+          <span><b>BEFORE:</b> Ảnh gốc sạch (không box, không nhãn)</span>
+          <span><b>AFTER:</b> <span class="dash-ico"></span>Nét đứt trắng = Ground Truth (D_test) · Khung màu = Nhãn dự đoán của model đang chọn</span>
+        </div>
+
+        <h3 style="margin:14px 0 6px">1) Chi tiết từng class trên AFTER (so với Ground Truth · IoU ≥ 0.50)</h3>
+        <div style="overflow-x:auto"><table id="tb"></table></div>
+
+        <div class="row" style="justify-content:space-between;align-items:center;margin:16px 0 6px">
+          <h3 style="margin:0">2) So sánh trực tiếp 3 model tốt nhất từng nhánh &amp; Baseline trên ảnh hiện tại</h3>
+          <button class="chip" id="cmp_all_btn" style="display:none">⚡ Chạy so sánh cả 4 model trên ảnh này</button>
+        </div>
+        <div style="overflow-x:auto"><table id="tb_cmp"></table></div>
+
+        <div id="unc"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: KẾT QUẢ THEO NHÁNH -->
+  <section id="res" class="pg">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="charts">
+      <div class="card">
+        <h2>So sánh 3 model tốt nhất từng nhánh vs. Baseline M0</h2>
+        <div class="mu">mAP@50 &amp; AP@50 class hiếm trên D_test = 9.972 ảnh (%)</div>
+        <div class="chart-wrap"><canvas id="c_branch"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Vòng 1: E0–E5 theo lát cắt (RQ1, RQ2, RQ4)</h2>
+        <div class="mu">Cùng ngân sách 2.000 ảnh mới/dễ · mAP@50 (%)</div>
+        <div class="chart-wrap"><canvas id="c1"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Tiến triển Nhánh 3 (R0 → R1 → R2 → R3)</h2>
+        <div class="mu">Cumulative Hard-Replay Active Learning · mAP@50 (%)</div>
+        <div class="chart-wrap"><canvas id="c2"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>AP@50 từng class ADAS (Baseline vs. 3 Nhánh)</h2>
+        <div class="mu">Hồi phục Truck (+2.56%) &amp; tăng đều cả 5 class (%)</div>
+        <div class="chart-wrap"><canvas id="c3"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2>Bảng số liệu chi tiết chia theo từng nhánh (Toàn bộ 16 thí nghiệm)</h2>
+          <div class="mu">Chọn bộ lọc để xem tất cả hoặc tập trung vào từng nhánh thử nghiệm.</div>
+        </div>
+        <div class="row" id="bfilt">
+          <button class="chip on" data-b="all">Tất cả (4 bảng)</button>
+          <button class="chip" data-b="foundation">Nền tảng R0–R1</button>
+          <button class="chip" data-b="branch1">Nhánh 1 (Cố định mốc)</button>
+          <button class="chip" data-b="branch2">Nhánh 2 (Độc lập)</button>
+          <button class="chip" data-b="branch3">Nhánh 3 (Replay 4k)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="branch_tables"></div>
+  </section>
+
+  <!-- TAB 3: HARD EXAMPLES -->
+  <section id="gal" class="pg">
+    <div class="card">
+      <h2>Mining Gallery — Kiểm toán Top-Hard Vòng 1</h2>
+      <div class="lg">
+        <span><i style="background:#22c55e"></i>TP (đúng)</span>
+        <span><i style="background:#eab308"></i>FN (bỏ sót)</span>
+        <span><i style="background:#ef4444"></i>FP (báo nhầm / thiếu nhãn GT)</span>
+        <span><i style="background:#f97316"></i>Nhầm class</span>
+      </div>
+      <div class="row" id="gfilt" style="margin:12px 0"></div>
+      <div class="gal" id="gl"></div>
+    </div>
+    <div class="card tk">
+      <b>Takeaway phương pháp luận:</b> Rà soát thủ công 100 ảnh top-hard Vòng 1 cho thấy <b>57% là ca khó thật</b> và <b>43% là lỗi nhãn gốc BDD100K</b> (bỏ sót người đi bộ, gán nhầm van/truck/bus). Đây là lý do ở Vòng 2: chạy 100% ảnh khó không replay (<code>scen1_E2_hard100</code>) khiến model bão hòa và tụt <code>bus</code> (<code>60.92 → 56.65%</code>), còn trộn <b>70:30 + Replay 50% vòng cũ + giảm dần LR</b> ở Nhánh 3 (<code>R2/R3_mix70_4k</code>) bứt phá lên <b>73.66% mAP@50</b>.
+    </div>
+  </section>
+
+  <!-- TAB 4: PIPELINE & QUY TRÌNH -->
+  <section id="flow" class="pg">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2>Sơ đồ Pipeline đầy đủ: YOLO26m.pt → Baseline M0 → Vòng 1 → 3 Nhánh thử nghiệm</h2>
+          <div class="mu">Nhấp vào sơ đồ để phóng to toàn màn hình. Số liệu đối chiếu từ <code>results.csv</code> (16 thí nghiệm) &amp; Paired Bootstrap 95% CI.</div>
+        </div>
+        <span class="badge ok">Cập nhật đầy đủ R0–R3</span>
+      </div>
+      <img id="pipe_img" class="pipeline-img" src="./static/full_pipeline_3_branches.png" alt="Sơ đồ toàn bộ pipeline 3 nhánh">
+    </div>
+
+    <div class="card">
+      <h2>Data Engine – Quy trình 5 bước khép kín</h2>
+      <div class="flow" style="margin-top:12px">
+        <div class="card step" style="margin-bottom:0">
+          <div class="n">1</div>
+          <h3>Chuẩn hóa &amp; Chia 4 tập</h3>
+          <ul><li>5 class ADAS, ROI ≥ 16px</li><li>Zero-Overlap (Seed 42)</li></ul>
+        </div>
+        <div class="card step" style="margin-bottom:0">
+          <div class="n">2</div>
+          <h3>Train Baseline M0</h3>
+          <ul><li><code>YOLO26m</code> @ imgsz=960</li><li>mAP@50 = <b>71.85%</b> (10k ảnh)</li></ul>
+        </div>
+        <div class="card step" style="margin-bottom:0">
+          <div class="n">3</div>
+          <h3>Đào &amp; Kiểm toán V1</h3>
+          <ul><li><code>hard_score</code> &amp; <code>unc_score</code></li><li>Winner R1: <code>E2_hard100</code> (72.79%)</li></ul>
+        </div>
+        <div class="card step" style="margin-bottom:0">
+          <div class="n">4</div>
+          <h3>Rẽ 3 nhánh Vòng 2</h3>
+          <ul><li>N1 Cố định mốc: 72.86%</li><li>N2 Độc lập: 73.05%</li></ul>
+        </div>
+        <div class="card step" style="margin-bottom:0">
+          <div class="n">5</div>
+          <h3>Nhánh 3 Replay R2→R3</h3>
+          <ul><li>Champion: <code>R3_mix70_4k</code></li><li><b>73.66%</b> mAP@50 · <b>60.6 FPS</b></li></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>So sánh nhanh 3 nhánh Vòng 2–3</h2>
+        <div style="overflow-x:auto">
+          <table style="font-size:12.5px">
+            <tr><th>Nhánh</th><th>Model tốt nhất</th><th>Nhãn mới</th><th>mAP@50</th><th>test_hard</th><th style="min-width:170px">Kết luận</th></tr>
+            <tr><td><b>Nhánh 1</b> (Cố định E2)</td><td><code>scen1_E3_mix70</code></td><td>3.400</td><td>72.86%</td><td>73.10%</td><td>Chững nhẹ do thiếu replay R1</td></tr>
+            <tr><td><b>Nhánh 2</b> (Độc lập)</td><td><code>scen2_E3_mix70</code></td><td>2.800</td><td>73.05%</td><td>73.33%</td><td>Tăng bền vững nhất ở ngân sách 2k</td></tr>
+            <tr class="win"><td><b>Nhánh 3</b> (Replay 4k)</td><td><code>R3_mix70_4k</code></td><td>10.000</td><td><b>73.66%</b></td><td><b>73.93%</b></td><td>🏆 Champion #1, hết quên, 60.6 FPS</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>4 Câu hỏi nghiên cứu (RQ1–RQ4)</h2>
+        <table>
+          <tr><th>RQ</th><th>Kết luận chính trên D_test (9.972 ảnh)</th></tr>
+          <tr><td><b>RQ1</b></td><td>Chọn ảnh khó thắng Random: R1 <code>E2</code> +0.63% (<code>p=0.000</code>), N2 <code>mix70</code> +0.75% (<code>p=0.000</code>)</td></tr>
+          <tr><td><b>RQ2</b></td><td>V1: 100% hard dẫn đầu (72.79%); V2+: bắt buộc trộn <code>70:30</code> + replay để tránh tụt <code>bus/truck</code></td></tr>
+          <tr><td><b>RQ3</b></td><td>Lặp 3 vòng với Replay 50% + giảm LR tăng đều: <b>71.85% → 72.79% → 73.43% → 73.66%</b></td></tr>
+          <tr><td><b>RQ4</b></td><td>Không nhãn (<code>E5_uncertainty</code>) vẫn thắng Random (+0.30%, <code>p=0.008</code>)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Phân chia dữ liệu sạch (Zero-Overlap)</h2>
+        <table>
+          <tr><th>Tập</th><th>Số ảnh</th><th>Số box</th><th>Vai trò</th></tr>
+          <tr><td><code>D_base</code></td><td>10.000</td><td>110.727</td><td>Train Baseline M0 &amp; nguồn Replay</td></tr>
+          <tr><td><code>D_pool</code></td><td>20.000</td><td>223.517</td><td>Mỏ đào Hard Examples</td></tr>
+          <tr><td><code>D_dev</code></td><td>2.000</td><td>21.851</td><td>Early stopping &amp; Validation Gate (khớp Top-1)</td></tr>
+          <tr><td><code>D_test</code></td><td>9.972</td><td>115.123</td><td>Khóa cứng (7.108 <code>test_hard</code> · 2.864 <code>test_normal</code>)</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Benchmark triển khai &amp; Kiểm định rò rỉ</h2>
+        <table>
+          <tr><th>Hạng mục</th><th>Thông số thực đo (<code>R3_mix70_4k</code>)</th></tr>
+          <tr><td>Kích thước trọng số</td><td><code>best.pt = 44.05 MB</code> · <code>best.onnx = 81.93 MB</code></td></tr>
+          <tr><td>Tốc độ GPU (A100-40GB)</td><td>Ultralytics E2E FP16 (1280×720): <b>60.6 FPS</b> (16.51 ms)</td></tr>
+          <tr><td>PyTorch FP32 / CPU ONNX</td><td>PyTorch FP32: <b>51.6 FPS</b> · ONNX CPU: 3.2 FPS</td></tr>
+          <tr><td><code>D_dev</code> Validation Gate</td><td>Khớp tuyệt đối Top-1 &amp; Top-2: R3 (74.86%) &gt; R2 (74.52%)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card row" style="justify-content:space-between">
+      <span class="mu">Tài nguyên dự án <b>K5_L23_G053_V1</b>:</span>
+      <div class="row">
+        <a href="https://github.com/Nguyen-Quang-Tung-VN/K5_L23_G053_V1" target="_blank" rel="noopener">GitHub Repository</a>
+        <span class="mu">·</span>
+        <a href="https://drive.google.com/drive/folders/1-xaNP9FjkjPPGRXkCBAb42xu-cYbq3p8" target="_blank" rel="noopener">Google Drive Shared</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- LIGHTBOX MODAL -->
+<div id="modal">
+  <div class="mbox">
+    <div class="mhead">
+      <b id="mtitle"></b>
+      <button class="xbtn" id="mclose">✕</button>
+    </div>
+    <img id="mimg" alt="">
+    <div id="mnote" style="margin-top:10px;font-size:14px;color:var(--tx2)"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.webgpu.min.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const CL = ["pedestrian", "car", "truck", "bus", "traffic sign"];
+const COL = {pedestrian:"#f59e0b", car:"#38bdf8", truck:"#a78bfa", bus:"#f472b6", "traffic sign":"#34d399"};
+const TXCOL = {pedestrian:"#b45309", car:"#0369a1", truck:"#6d28d9", bus:"#be185d", "traffic sign":"#047857"};
+const norm = s => s.toLowerCase().replace(/[^a-z]/g, "");
+const key = s => CL.find(c => norm(c) === norm(s));
+
+let MCFG = null, SAMPLE_CACHE = {}, R = null, IMG = null, SRC = null, SAMPLES = [], G = [], META = {}, loaded = {}, reqSeq = 0;
+
+// Configure ONNX Runtime Web
+if (typeof ort !== "undefined") {
+  ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/";
+  ort.env.wasm.numThreads = 1;
+}
+
+let activeSession = null;
+let activeSessionModel = null;
+let activeBackend = null;
+
+$("#nav").onclick = e => {
+  const p = e.target.dataset.p;
+  if (!p) return;
+  $$("nav button[data-p]").forEach(b => b.classList.toggle("on", b === e.target));
+  $$(".pg").forEach(s => s.classList.toggle("on", s.id === p));
+  if (!loaded[p]) {
+    loaded[p] = 1;
+    ({res: loadRes, gal: loadGal})[p]?.();
+  }
+};
+
+// ---------- IN-BROWSER ONNX ENGINE ----------
+function calcUncScore(dets) {
+  const cw = (MCFG && MCFG.class_weights) || {pedestrian:0.8368, car:0.2792, truck:1.2904, bus:1.9959, "traffic sign":0.5979};
+  let raw = 0, nConf = 0;
+  for (const d of dets) {
+    const p = Number(d.p);
+    if (p >= 0.10) {
+      const w = cw[String(d.c).toLowerCase()] ?? 1.0;
+      raw += w * 4.0 * p * (1.0 - p);
+    }
+    if (p >= 0.30) nConf++;
+  }
+  return Math.round((raw / Math.sqrt(Math.max(nConf, 1))) * 1000) / 1000;
+}
+
+async function fetchModelBuffer(url, modelName, onProgress) {
+  const cacheName = "adas-onnx-v1";
+  const req = new Request(url, {cache: "default"});
+  if ("caches" in window) {
+    try {
+      const cache = await caches.open(cacheName);
+      const cached = await cache.match(req);
+      if (cached && cached.ok) {
+        onProgress?.("Đang nạp từ cache trình duyệt…");
+        return await cached.arrayBuffer();
+      }
+    } catch (_) {}
+  }
+
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} khi tải ${url}`);
+
+  const total = Number(resp.headers.get("Content-Length") || 0);
+  if (!resp.body || !resp.body.getReader) {
+    const buf = await resp.arrayBuffer();
+    if ("caches" in window) {
+      try {
+        const cache = await caches.open(cacheName);
+        await cache.put(req, new Response(buf, {headers: {"Content-Type": "application/octet-stream"}}));
+      } catch (_) {}
+    }
+    return buf;
+  }
+
+  const reader = resp.body.getReader();
+  const chunks = [];
+  let received = 0;
+  const shortName = META[modelName]?.short || modelName;
+  while (true) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.byteLength;
+    const recMB = (received / 1048576).toFixed(1);
+    const totMB = total ? (total / 1048576).toFixed(1) : (MCFG?.size_mb?.[modelName] || "77.9");
+    onProgress?.(`Đang tải ONNX ${shortName}: ${recMB} / ${totMB} MB (tự lưu cache sau lần đầu)…`);
+  }
+
+  const out = new Uint8Array(received);
+  let offset = 0;
+  for (const c of chunks) {
+    out.set(c, offset);
+    offset += c.byteLength;
+  }
+  if ("caches" in window) {
+    try {
+      const cache = await caches.open(cacheName);
+      await cache.put(req, new Response(out.buffer, {headers: {"Content-Type": "application/octet-stream"}}));
+    } catch (_) {}
+  }
+  return out.buffer;
+}
+
+async function getOnnxSession(modelName, onProgress) {
+  if (typeof ort === "undefined") {
+    throw new Error("Không tải được onnxruntime-web từ CDN. Kiểm tra kết nối mạng.");
+  }
+  if (activeSession && activeSessionModel === modelName) {
+    return {session: activeSession, backend: activeBackend};
+  }
+  const url = MCFG.onnx_paths[modelName];
+  if (!url) throw new Error(`Không có đường dẫn ONNX cho ${modelName}`);
+
+  const buffer = await fetchModelBuffer(url, modelName, onProgress);
+  if (activeSession) {
+    try { await activeSession.release(); } catch (_) {}
+    activeSession = null;
+    activeSessionModel = null;
+  }
+
+  const shortName = META[modelName]?.short || modelName;
+  onProgress?.(`Đang khởi tạo ONNX Runtime (${shortName})…`);
+
+  const tryCreate = async epList => {
+    const sess = await ort.InferenceSession.create(buffer, {
+      executionProviders: epList,
+      graphOptimizationLevel: "all",
+    });
+    return sess;
+  };
+
+  if (navigator.gpu) {
+    try {
+      activeSession = await tryCreate(["webgpu", "wasm"]);
+      activeBackend = "WebGPU/WASM";
+      activeSessionModel = modelName;
+      return {session: activeSession, backend: activeBackend};
+    } catch (_) {}
+  }
+  activeSession = await tryCreate(["wasm"]);
+  activeBackend = "WASM";
+  activeSessionModel = modelName;
+  return {session: activeSession, backend: activeBackend};
+}
+
+function preprocessLetterbox(img, size) {
+  const w0 = img.naturalWidth || img.width;
+  const h0 = img.naturalHeight || img.height;
+  const r = Math.min(size / w0, size / h0);
+  const nw = Math.round(w0 * r);
+  const nh = Math.round(h0 * r);
+  const padX = Math.round((size - nw) / 2 - 0.1);
+  const padY = Math.round((size - nh) / 2 - 0.1);
+
+  const cv = document.createElement("canvas");
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "rgb(114,114,114)";
+  ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(img, padX, padY, nw, nh);
+
+  const {data} = ctx.getImageData(0, 0, size, size);
+  const area = size * size;
+  const arr = new Float32Array(3 * area);
+  for (let i = 0; i < area; i++) {
+    const j = i * 4;
+    arr[i] = data[j] / 255.0;
+    arr[area + i] = data[j + 1] / 255.0;
+    arr[2 * area + i] = data[j + 2] / 255.0;
+  }
+  return {tensor: new ort.Tensor("float32", arr, [1, 3, size, size]), r, padX, padY, w0, h0};
+}
+
+function postprocessYolo(outputTensor, prep, minConf, iouThr, maxDet) {
+  const dims = outputTensor.dims;
+  const data = outputTensor.data;
+  const {r, padX, padY, w0, h0} = prep;
+  const clamp = (v, hi) => Math.max(0, Math.min(hi, v));
+  const cands = [];
+
+  if (dims.length === 3 && dims[1] === 9) {
+    // [1, 9, N] -> 4 bbox (cx, cy, w, h) + 5 class scores
+    const N = dims[2];
+    for (let i = 0; i < N; i++) {
+      let bestCls = 0, bestScore = -1;
+      for (let c = 0; c < 5; c++) {
+        const sc = data[(4 + c) * N + i];
+        if (sc > bestScore) { bestScore = sc; bestCls = c; }
+      }
+      if (bestScore < minConf) continue;
+      const cx = data[0 * N + i];
+      const cy = data[1 * N + i];
+      const bw = data[2 * N + i];
+      const bh = data[3 * N + i];
+      const x1 = clamp((cx - bw * 0.5 - padX) / r, w0);
+      const y1 = clamp((cy - bh * 0.5 - padY) / r, h0);
+      const x2 = clamp((cx + bw * 0.5 - padX) / r, w0);
+      const y2 = clamp((cy + bh * 0.5 - padY) / r, h0);
+      if (x2 > x1 && y2 > y1) {
+        cands.push({cls: bestCls, p: bestScore, b: [x1, y1, x2, y2]});
+      }
+    }
+    // Class-wise NMS
+    cands.sort((a, b) => b.p - a.p);
+    const kept = [];
+    for (const d of cands) {
+      let drop = false;
+      for (const k of kept) {
+        if (k.cls === d.cls && iouBox(d.b, k.b) >= iouThr) { drop = true; break; }
+      }
+      if (!drop) {
+        kept.push(d);
+        if (kept.length >= maxDet) break;
+      }
+    }
+    return kept.map(d => ({
+      c: CL[d.cls],
+      p: Math.round(d.p * 10000) / 10000,
+      b: d.b.map(v => Math.round(v * 10) / 10),
+    }));
+  }
+
+  if (dims.length === 3 && dims[2] === 6) {
+    // [1, K, 6] end2end -> [x1, y1, x2, y2, score, cls]
+    const K = dims[1];
+    for (let i = 0; i < K; i++) {
+      const off = i * 6;
+      const score = data[off + 4];
+      if (score < minConf) continue;
+      const cls = Math.round(data[off + 5]);
+      if (cls < 0 || cls >= CL.length) continue;
+      const x1 = clamp((data[off] - padX) / r, w0);
+      const y1 = clamp((data[off + 1] - padY) / r, h0);
+      const x2 = clamp((data[off + 2] - padX) / r, w0);
+      const y2 = clamp((data[off + 3] - padY) / r, h0);
+      if (x2 > x1 && y2 > y1) {
+        cands.push({
+          c: CL[cls],
+          p: Math.round(score * 10000) / 10000,
+          b: [x1, y1, x2, y2].map(v => Math.round(v * 10) / 10),
+        });
+      }
+    }
+    return cands.slice(0, maxDet);
+  }
+  throw new Error(`Định dạng output ONNX chưa hỗ trợ: [${dims.join(", ")}]`);
+}
+
+async function runBrowserOnnx(modelName, imgEl, onProgress) {
+  const {session, backend} = await getOnnxSession(modelName, onProgress);
+  const imgsz = MCFG.onnx_imgsz || 640;
+  const prep = preprocessLetterbox(imgEl, imgsz);
+  const t0 = performance.now();
+  const inputName = session.inputNames[0];
+  let results;
+  try {
+    results = await session.run({[inputName]: prep.tensor});
+  } catch (err) {
+    if (activeBackend !== "WASM") {
+      try { await activeSession.release(); } catch (_) {}
+      activeSession = null;
+      activeSessionModel = null;
+      const buf = await fetchModelBuffer(MCFG.onnx_paths[modelName], modelName, onProgress);
+      activeSession = await ort.InferenceSession.create(buf, {
+        executionProviders: ["wasm"],
+        graphOptimizationLevel: "all",
+      });
+      activeBackend = "WASM";
+      activeSessionModel = modelName;
+      results = await activeSession.run({[activeSession.inputNames[0]]: prep.tensor});
+    } else {
+      throw err;
+    }
+  }
+  const ms = Math.round((performance.now() - t0) * 10) / 10;
+  const outName = session.outputNames[0];
+  const dets = postprocessYolo(
+    results[outName],
+    prep,
+    MCFG.min_conf ?? 0.05,
+    MCFG.nms_iou ?? 0.70,
+    MCFG.max_det ?? 300,
+  );
+  try { prep.tensor.dispose?.(); } catch (_) {}
+  try { results[outName].dispose?.(); } catch (_) {}
+  return {name: modelName, ms, dets, unc: calcUncScore(dets), cached: false, backend: activeBackend || backend};
+}
+
+// ---------- TAB 1: LIVE DEMO ----------
+CL.forEach(c => $("#clsbox").insertAdjacentHTML("beforeend",
+  `<label style="cursor:pointer"><input type="checkbox" class="cls" value="${c}" checked> <span style="color:${TXCOL[c]}">■</span> ${c}</label>`));
+
+function setActiveModel(name) {
+  $("#M").value = name;
+  $$("#mpills .mpill").forEach(b => b.classList.toggle("on", b.dataset.m === name));
+}
+
+async function initDemo() {
+  const [m, s, sc] = await Promise.all([
+    fetch("./models.json").then(r => r.json()),
+    fetch("./samples/samples.json").then(r => r.json()),
+    fetch("./data/samples_cache.json").then(r => r.json()),
+  ]);
+  MCFG = m;
+  SAMPLE_CACHE = sc || {};
+  META = m.model_meta || {};
+
+  $("#M").innerHTML = m.models.map(x => `<option value="${x}">${x}</option>`).join("");
+  $("#mpills").innerHTML = m.models.map(x => {
+    const ok = m.available ? m.available[x] : true;
+    return `<button class="mpill" data-m="${x}" ${ok ? "" : "disabled"}>${x}</button>`;
+  }).join("");
+
+  const defModel = m.default_model || m.models[0];
+  setActiveModel(defModel);
+  const epLabel = navigator.gpu ? "WebGPU / WASM" : "WASM CPU";
+  $("#dev-badge").textContent = `🌐 Static + ONNX Web (${epLabel}) · 4 Models Ready · 15 Samples Cached`;
+
+  $("#mpills").onclick = e => {
+    const btn = e.target.closest(".mpill");
+    if (!btn || btn.disabled) return;
+    setActiveModel(btn.dataset.m);
+    if (R && R.all_models && R.all_models[btn.dataset.m]) {
+      R.active_model = btn.dataset.m;
+      R.active = R.all_models[btn.dataset.m];
+      R.unc = R.active.unc;
+      render();
+    } else if (SRC) {
+      run(SRC, {mergeExisting: true, compareAll: false});
+    }
+  };
+
+  $("#cmp_all_btn").onclick = () => {
+    if (SRC) run(SRC, {mergeExisting: true, compareAll: true});
+  };
+
+  SAMPLES = s;
+  const tags = ["Tất cả", ...new Set(s.map(x => x.tag))];
+  $("#tags").innerHTML = tags.map((t, i) => `<button class="chip ${i ? "" : "on"}" data-t="${t}">${t}</button>`).join(" ");
+  strip("Tất cả");
+
+  if (SAMPLES.length > 0) {
+    const first = $("#strip .thumb");
+    if (first) first.classList.add("on");
+    const s0 = SAMPLES[0];
+    $("#sdesc").textContent = `[${s0.tag}] ${s0.desc || s0.file}`;
+    run({name: s0.file, url: "./samples/" + s0.file, gt: s0.gt || null, desc: `[${s0.tag}] ${s0.desc || s0.file}`});
+  } else {
+    $("#st").textContent = "Chưa có ảnh mẫu trong samples/ — hãy tải ảnh từ máy để thử.";
+  }
+}
+
+$("#tags").onclick = e => {
+  const t = e.target.dataset.t;
+  if (!t) return;
+  $$("#tags .chip").forEach(b => b.classList.toggle("on", b === e.target));
+  strip(t);
+};
+
+function strip(t) {
+  $("#strip").innerHTML = SAMPLES.filter(x => t === "Tất cả" || x.tag === t)
+    .map(x => `<div class="thumb" data-f="${x.file}" title="${x.desc || x.tag}"><img src="./samples/${x.file}" alt="${x.tag}"><span>${x.tag}</span></div>`)
+    .join("");
+}
+
+$("#strip").onclick = e => {
+  const th = e.target.closest(".thumb");
+  if (!th) return;
+  const f = th.dataset.f;
+  $$("#strip .thumb").forEach(i => i.classList.toggle("on", i === th));
+  const s = SAMPLES.find(x => x.file === f);
+  const desc = `[${s.tag}] ${s.desc || s.file}`;
+  $("#sdesc").textContent = desc;
+  run({name: f, url: "./samples/" + f, gt: s.gt || null, desc});
+};
+
+$("#up").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $$("#strip .thumb").forEach(i => i.classList.remove("on"));
+  $("#sdesc").textContent = `Ảnh tải lên: ${f.name} (suy luận trực tiếp trên trình duyệt · 640px ONNX)`;
+  run({file: f, url: URL.createObjectURL(f)});
+};
+
+const loadImg = u => new Promise((ok, no) => {
+  const i = new Image();
+  i.onload = () => ok(i);
+  i.onerror = no;
+  i.src = u;
+});
+
+async function run(src, opts = {}) {
+  const isNewSrc = SRC !== src;
+  SRC = src;
+  const mySeq = ++reqSeq;
+  const activeModel = $("#M").value;
+  const baseKey = MCFG.baseline_model;
+  const uncThresh = MCFG.unc_thresh ?? 2.05;
+
+  // 1) Sample image from D_test -> instant 0ms from samples_cache.json
+  if (!src.file && SAMPLE_CACHE[src.name]) {
+    const modelMap = SAMPLE_CACHE[src.name];
+    const allModels = {};
+    for (const mName of MCFG.models) {
+      if (modelMap[mName]) {
+        const pred = modelMap[mName];
+        allModels[mName] = {
+          ...pred,
+          unc: pred.unc ?? calcUncScore(pred.dets || []),
+          cached: true,
+        };
+      }
+    }
+    const loadedImg = await loadImg(src.url);
+    if (mySeq !== reqSeq) return;
+    IMG = loadedImg;
+    const act = allModels[activeModel] || Object.values(allModels)[0];
+    const baseUnc = allModels[baseKey]?.unc ?? act.unc;
+    R = {
+      w: IMG.width,
+      h: IMG.height,
+      device: "cache-960",
+      active_model: activeModel,
+      active: act,
+      all_models: allModels,
+      unc: act.unc,
+      unc_base: baseUnc,
+      unc_thresh: uncThresh,
+    };
+    $("#cmp_all_btn").style.display = "none";
+    $("#st").style.display = "none";
+    $("#vw").style.display = "";
+    render();
+    return;
+  }
+
+  // 2) Uploaded image -> run ONNX directly in browser
+  const compareAll = opts.compareAll === true;
+  const existingModels = (!isNewSrc && opts.mergeExisting && R && R.all_models) ? {...R.all_models} : {};
+  const targets = compareAll
+    ? MCFG.models.filter(m => !existingModels[m])
+    : [activeModel];
+
+  $("#st").style.display = "";
+  try {
+    const imgEl = (IMG && !isNewSrc) ? IMG : await loadImg(src.url);
+    if (mySeq !== reqSeq) return;
+    IMG = imgEl;
+
+    const totalTargets = targets.length;
+    for (let idx = 0; idx < targets.length; idx++) {
+      const mName = targets[idx];
+      const prefix = totalTargets > 1 ? `[${idx + 1}/${totalTargets}] ` : "";
+      $("#st").textContent = `${prefix}Đang chuẩn bị model ${META[mName]?.short || mName}…`;
+      const pred = await runBrowserOnnx(mName, IMG, msg => {
+        if (mySeq === reqSeq) $("#st").textContent = prefix + msg;
+      });
+      if (mySeq !== reqSeq) return;
+      existingModels[mName] = pred;
+    }
+
+    const act = existingModels[activeModel] || Object.values(existingModels)[0];
+    const baseUnc = existingModels[baseKey]?.unc ?? act.unc;
+    R = {
+      w: IMG.width,
+      h: IMG.height,
+      device: act.backend || "wasm",
+      active_model: activeModel,
+      active: act,
+      all_models: existingModels,
+      unc: act.unc,
+      unc_base: baseUnc,
+      unc_thresh: uncThresh,
+    };
+    const totalLoaded = Object.keys(existingModels).length;
+    $("#cmp_all_btn").style.display = (src.file && totalLoaded < MCFG.models.length) ? "" : "none";
+    $("#st").style.display = "none";
+    $("#vw").style.display = "";
+    render();
+  } catch (err) {
+    if (mySeq === reqSeq) {
+      $("#st").textContent = "Lỗi suy luận ONNX trên trình duyệt: " + (err?.message || err);
+    }
+  }
+}
+
+// BEFORE: strictly clean raw image, ZERO labels or boxes
+function drawRaw(cv) {
+  cv.width = IMG.width;
+  cv.height = IMG.height;
+  const g = cv.getContext("2d");
+  g.drawImage(IMG, 0, 0);
+}
+
+// AFTER: Ground Truth (dashed white) + predicted labels (solid colored boxes)
+function drawAfter(cv, dets, gt) {
+  cv.width = IMG.width;
+  cv.height = IMG.height;
+  const g = cv.getContext("2d");
+  g.drawImage(IMG, 0, 0);
+  const lw = Math.max(2, Math.round(IMG.width / 460));
+  const fs = Math.max(12, Math.round(IMG.width / 82));
+  g.lineWidth = lw;
+  g.font = `600 ${fs}px system-ui,sans-serif`;
+
+  if (gt && gt.length) {
+    g.save();
+    g.setLineDash([lw * 3, lw * 2]);
+    g.strokeStyle = "rgba(255,255,255,0.95)";
+    gt.forEach(b => {
+      const [clsName, x1, y1, x2, y2] = b;
+      g.strokeRect(x1, y1, x2 - x1, y2 - y1);
+      const tag = `GT:${clsName === "traffic sign" ? "sign" : clsName}`;
+      const tw = g.measureText(tag).width + 6;
+      const th = Math.max(13, fs);
+      const gy = Math.min(IMG.height - th, y2);
+      g.fillStyle = "rgba(15,23,42,0.78)";
+      g.fillRect(x1, gy - th, tw, th);
+      g.fillStyle = "#ffffff";
+      g.fillText(tag, x1 + 3, gy - 3);
+    });
+    g.restore();
+  }
+
+  dets.forEach(d => {
+    const col = COL[d.k];
+    const [x1, y1, x2, y2] = d.b;
+    g.strokeStyle = col;
+    g.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+    const txt = `${d.k} ${d.p.toFixed(2)}`;
+    const tw = g.measureText(txt).width + 8;
+    const th = fs + 6;
+    const ly = y1 - th >= 0 ? y1 - th : y1;
+    g.fillStyle = "rgba(15,23,42,0.86)";
+    g.fillRect(x1, ly, tw, th);
+    g.fillStyle = col;
+    g.fillText(txt, x1 + 4, ly + fs + 1);
+  });
+}
+
+function iouBox(a, b) {
+  const ix1 = Math.max(a[0], b[0]), iy1 = Math.max(a[1], b[1]);
+  const ix2 = Math.min(a[2], b[2]), iy2 = Math.min(a[3], b[3]);
+  const iw = Math.max(0, ix2 - ix1), ih = Math.max(0, iy2 - iy1);
+  const inter = iw * ih;
+  if (inter <= 0) return 0;
+  const ua = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter;
+  return inter / Math.max(ua, 1e-6);
+}
+
+function matchAgainstGT(gtList, detsList) {
+  const used = new Set();
+  const perCls = {};
+  CL.forEach(c => perCls[c] = {gt: 0, pred: 0, tp: 0, fn: 0, fp: 0});
+  (gtList || []).forEach(g => { if (perCls[g[0]]) perCls[g[0]].gt++; });
+  detsList.forEach(d => { if (perCls[d.k]) perCls[d.k].pred++; });
+
+  let tp = 0;
+  const sorted = [...detsList].sort((a, b) => b.p - a.p);
+  sorted.forEach(d => {
+    if (!gtList) return;
+    let bestIou = 0, bestJ = -1;
+    for (let j = 0; j < gtList.length; j++) {
+      if (used.has(j) || gtList[j][0] !== d.k) continue;
+      const v = iouBox(d.b, [gtList[j][1], gtList[j][2], gtList[j][3], gtList[j][4]]);
+      if (v >= 0.50 && v > bestIou) { bestIou = v; bestJ = j; }
+    }
+    if (bestJ >= 0) {
+      used.add(bestJ);
+      tp++;
+      perCls[d.k].tp++;
+    } else {
+      perCls[d.k].fp++;
+    }
+  });
+  CL.forEach(c => { perCls[c].fn = perCls[c].gt - perCls[c].tp; });
+  const totalGt = (gtList || []).length;
+  const fn = totalGt - tp;
+  const fp = detsList.length - tp;
+  const prec = detsList.length ? tp / detsList.length : 0;
+  const rec = totalGt ? tp / totalGt : 0;
+  const f1 = (prec + rec) > 0 ? (2 * prec * rec / (prec + rec)) : 0;
+  return {tp, fn, fp, totalGt, pred: detsList.length, f1, perCls};
+}
+
+function render() {
+  if (!R || !IMG) return;
+  const thr = +$("#conf").value;
+  const on = new Set($$(".cls:checked").map(x => x.value));
+  $("#cv").textContent = thr.toFixed(2);
+
+  const filtDets = dets => dets.map(d => ({...d, k: key(d.c)})).filter(d => d.k && d.p >= thr && on.has(d.k));
+  const activeRes = R.active || (R.all_models && R.all_models[R.active_model]);
+  const activeDets = filtDets(activeRes.dets);
+  const gtAll = SRC.gt ? SRC.gt.filter(g => on.has(g[0])) : null;
+  const gtVis = gtAll && $("#gt").checked ? gtAll : null;
+
+  drawRaw($("#ca"));
+  drawAfter($("#cb"), activeDets, gtVis);
+
+  const modeTag = activeRes.cached ? " · cache 960px" : ` · ONNX ${activeRes.backend || "Web"} 640px`;
+  $("#la").innerHTML = `<b>BEFORE · Ảnh gốc sạch (0 nhãn)</b> (${IMG.width}×${IMG.height})`;
+  $("#lb").innerHTML = `<b>AFTER · ${activeRes.name}</b> (${activeDets.length} nhãn dự đoán${gtVis ? ` + ${gtVis.length} GT` : ""} · ${activeRes.ms} ms${modeTag})`;
+
+  const mActive = matchAgainstGT(gtAll, activeDets);
+  let h = gtAll
+    ? `<tr><th>Class</th><th>Ground Truth</th><th>Dự đoán (After)</th><th>Khớp đúng TP</th><th>Bỏ sót FN</th><th>Dư FP</th></tr>`
+    : `<tr><th>Class</th><th>Dự đoán (After)</th></tr>`;
+  CL.filter(c => on.has(c)).forEach(c => {
+    const s = mActive.perCls[c];
+    h += gtAll
+      ? `<tr><td style="color:${TXCOL[c]};font-weight:600">${c}</td><td>${s.gt}</td><td>${s.pred}</td><td class="${s.tp > 0 ? "up" : ""}">${s.tp}</td><td class="${s.fn > 0 ? "dn" : ""}">${s.fn}</td><td>${s.fp}</td></tr>`
+      : `<tr><td style="color:${TXCOL[c]};font-weight:600">${c}</td><td>${s.pred}</td></tr>`;
+  });
+  h += gtAll
+    ? `<tr style="font-weight:700;background:#f8fafc"><td>Tổng cộng (F1 = ${mActive.f1.toFixed(2)})</td><td>${mActive.totalGt}</td><td>${mActive.pred}</td><td class="up">${mActive.tp}</td><td class="${mActive.fn > 0 ? "dn" : ""}">${mActive.fn}</td><td>${mActive.fp}</td></tr>`
+    : `<tr style="font-weight:700;background:#f8fafc"><td>Tổng cộng</td><td>${mActive.pred}</td></tr>`;
+  $("#tb").innerHTML = h;
+
+  const allM = R.all_models || {[activeRes.name]: activeRes};
+  let hc = gtAll
+    ? `<tr><th>Model (3 Nhánh &amp; Baseline)</th><th>Tổng box</th><th>Khớp đúng TP</th><th>Bỏ sót FN</th><th>Dư FP</th><th>F1 vs GT</th><th>Thời gian</th><th>unc_score</th></tr>`
+    : `<tr><th>Model (3 Nhánh &amp; Baseline)</th><th>Tổng box</th><th>Thời gian</th><th>unc_score</th></tr>`;
+  MCFG.models.forEach(mName => {
+    const mRes = allM[mName];
+    if (!mRes) return;
+    const dList = filtDets(mRes.dets);
+    const isAct = mName === R.active_model;
+    if (gtAll) {
+      const st = matchAgainstGT(gtAll, dList);
+      hc += `<tr class="${isAct ? "active-m" : ""}"><td>${isAct ? "▶ " : ""}${mName}</td><td>${st.pred}</td><td class="up">${st.tp}</td><td class="${st.fn > 0 ? "dn" : ""}">${st.fn}</td><td>${st.fp}</td><td><b>${st.f1.toFixed(2)}</b></td><td>${mRes.ms} ms</td><td>${mRes.unc}</td></tr>`;
+    } else {
+      hc += `<tr class="${isAct ? "active-m" : ""}"><td>${isAct ? "▶ " : ""}${mName}</td><td>${dList.length}</td><td>${mRes.ms} ms</td><td>${mRes.unc}</td></tr>`;
+    }
+  });
+  $("#tb_cmp").innerHTML = hc;
+
+  const hard = R.unc >= R.unc_thresh;
+  $("#unc").className = hard ? "hard" : "easy";
+  $("#unc").innerHTML = `<span>${hard ? "⚠ Ca khó / độ bất định cao — ưu tiên đưa vào vòng fine-tune tiếp theo" : "✓ Model tự tin trên khung hình này"}</span><span>unc_score: Baseline ${R.unc_base ?? R.unc} → Active <b>${R.unc}</b> (ngưỡng Top-10%: ${R.unc_thresh})</span>`;
+  cut();
+}
+
+function cut() {
+  const v = +$("#cut").value;
+  const isSlide = $("#view").classList.contains("slide");
+  $("#ca").style.clipPath = isSlide ? `inset(0 ${100 - v}% 0 0)` : "none";
+  $("#sline").style.left = v + "%";
+}
+
+["conf", "gt"].forEach(i => $("#" + i).oninput = render);
+$$(".cls").forEach(c => c.onchange = render);
+$("#cut").oninput = cut;
+
+let dragging = false;
+$("#view").onpointerdown = e => {
+  if (!$("#view").classList.contains("slide")) return;
+  dragging = true;
+  updateSlideFromEvent(e);
+};
+window.addEventListener("pointermove", e => { if (dragging) updateSlideFromEvent(e); });
+window.addEventListener("pointerup", () => { dragging = false; });
+function updateSlideFromEvent(e) {
+  const rect = $("#view").getBoundingClientRect();
+  const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+  $("#cut").value = Math.round(pct);
+  cut();
+}
+
+function mode(m) {
+  $("#view").className = m;
+  $("#m1").classList.toggle("on", m === "side");
+  $("#m2").classList.toggle("on", m === "slide");
+  $("#cut").style.display = m === "slide" ? "" : "none";
+  cut();
+}
+$("#m1").onclick = () => mode("side");
+$("#m2").onclick = () => mode("slide");
+
+// ---------- TAB 2: KẾT QUẢ THEO NHÁNH ----------
+const PAL = ["#94a3b8", "#64748b", "#1d4ed8", "#0d9488", "#7c3aed", "#d97706"];
+Chart.defaults.color = "#475569";
+Chart.defaults.borderColor = "#e2e8f0";
+let BRANCH_TABLES = [];
+
+function renderBranchTables(filterId) {
+  const list = BRANCH_TABLES.filter(b => filterId === "all" || b.id === filterId);
+  $("#branch_tables").innerHTML = list.map(bt => {
+    const winSet = new Set(bt.winner_exps || []);
+    const tbl = `<tr>${bt.columns.map(c => `<th>${c}</th>`).join("")}</tr>` +
+      bt.rows.map(r => {
+        const expClean = String(r[1]).replace("*", "");
+        return `<tr class="${winSet.has(expClean) || winSet.has(r[1]) ? "win" : ""}">${r.map(c => `<td>${c}</td>`).join("")}</tr>`;
+      }).join("");
+    return `
+      <div class="card branch-card b-${bt.id}">
+        <div class="branch-head">
+          <div>
+            <h2>${bt.title}</h2>
+            <div class="mu">${bt.subtitle}</div>
+          </div>
+          <span class="badge ${bt.id === "branch3" ? "ok" : bt.id === "branch2" ? "teal" : ""}">${bt.badge}</span>
+        </div>
+        <div style="overflow-x:auto;margin-top:8px"><table>${tbl}</table></div>
+        <div class="takeaway"><b>Nhận xét:</b> ${bt.takeaway}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function loadRes() {
+  const d = await (await fetch("./data/results.json")).json();
+  $("#kpis").innerHTML = d.kpi.map(k =>
+    `<div class="card kpi"><span class="klab">${k.label}</span><b>${k.value}</b><span class="sub">${k.sub || ""}</span></div>`).join("");
+
+  if (d.branch_winners) {
+    new Chart($("#c_branch"), {
+      type: "bar",
+      data: {
+        labels: d.branch_winners.labels,
+        datasets: d.branch_winners.datasets.map(ds => ({
+          label: ds.label, data: ds.data, backgroundColor: ds.color, borderRadius: 4,
+        })),
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {y: {min: 55, max: 78, title: {display: true, text: "mAP@50 / AP@50 (%)"}}},
+        plugins: {legend: {position: "bottom", labels: {boxWidth: 10, font: {size: 11}}}},
+      },
+    });
+  }
+
+  const ex = Object.entries(d.experiments || {});
+  if (ex.length) {
+    new Chart($("#c1"), {
+      type: "bar",
+      data: {
+        labels: d.slice_labels || d.slices,
+        datasets: ex.map(([k, v], i) => ({label: k, data: v, backgroundColor: PAL[i % PAL.length], borderRadius: 3})),
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {y: {min: 62, max: 86, title: {display: true, text: "mAP@50 (%)"}}},
+        plugins: {legend: {position: "bottom", labels: {boxWidth: 10, font: {size: 11}}}},
+      },
+    });
+  }
+
+  const rDatasets = [{
+    label: "All (9,972)", data: d.rounds.map50, borderColor: "#059669", backgroundColor: "#059669", tension: .25, borderWidth: 2.5,
+  }];
+  if (d.rounds.test_hard) rDatasets.push({
+    label: "test_hard (7,108)", data: d.rounds.test_hard, borderColor: "#1d4ed8", backgroundColor: "#1d4ed8", tension: .25, borderWidth: 2,
+  });
+  if (d.rounds.night) rDatasets.push({
+    label: "Night (3,910)", data: d.rounds.night, borderColor: "#d97706", backgroundColor: "#d97706", tension: .25, borderWidth: 2,
+  });
+  new Chart($("#c2"), {
+    type: "line",
+    data: {labels: d.rounds.labels, datasets: rDatasets},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {y: {min: 64, max: 76, title: {display: true, text: "mAP@50 (%)"}}},
+      plugins: {legend: {position: "bottom", labels: {boxWidth: 10, font: {size: 11}}}},
+    },
+  });
+
+  if (d.per_class?.baseline?.length) {
+    new Chart($("#c3"), {
+      type: "bar",
+      data: {
+        labels: d.per_class.labels,
+        datasets: [
+          {label: "R0 Baseline", data: d.per_class.baseline, backgroundColor: "#94a3b8", borderRadius: 4},
+          {label: "N1 scen1_E3_mix70", data: d.per_class.n1, backgroundColor: "#2563eb", borderRadius: 4},
+          {label: "N2 scen2_E3_mix70", data: d.per_class.n2, backgroundColor: "#0d9488", borderRadius: 4},
+          {label: "N3 R3_mix70_4k", data: d.per_class.r3, backgroundColor: "#059669", borderRadius: 4},
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {y: {min: 50, max: 94, title: {display: true, text: "AP@50 (%)"}}},
+        plugins: {legend: {position: "bottom", labels: {boxWidth: 10, font: {size: 11}}}},
+      },
+    });
+  }
+
+  BRANCH_TABLES = d.branch_tables || [];
+  renderBranchTables("all");
+  $("#bfilt").onclick = e => {
+    const b = e.target.dataset.b;
+    if (!b) return;
+    $$("#bfilt .chip").forEach(x => x.classList.toggle("on", x === e.target));
+    renderBranchTables(b);
+  };
+}
+
+// ---------- TAB 3: HARD EXAMPLES ----------
+async function loadGal() {
+  G = await (await fetch("./data/gallery.json")).json();
+  const nHard = G.filter(x => x.kind === "hard").length;
+  const nLab = G.filter(x => x.kind === "label").length;
+  $("#gfilt").innerHTML = `
+    <button class="chip on" data-k="all">Tất cả (${G.length})</button>
+    <button class="chip" data-k="hard">Ca khó thật — 57% (${nHard})</button>
+    <button class="chip" data-k="label">Lỗi nhãn gốc BDD100K — 43% (${nLab})</button>
+  `;
+  gal("all");
+}
+
+function gal(k) {
+  const items = G.filter(x => k === "all" || x.kind === k);
+  $("#gl").innerHTML = items.map((x, idx) => `
+    <div class="gcard" data-img="${x.img}">
+      <img loading="lazy" src="./review/${x.img}" alt="${x.img}">
+      <div class="gb">
+        <div class="gtop">
+          <span class="gtag ${x.kind}">${x.kind === "label" ? "Lỗi nhãn gốc" : "Ca khó thật"}</span>
+          <span class="mu">#${x.rank || idx + 1}${x.hard_score != null ? " · score " + x.hard_score : ""}</span>
+        </div>
+        ${x.meta ? `<div class="mu" style="margin-bottom:4px">${x.meta}</div>` : ""}
+        <div>${x.note || ""}</div>
+      </div>
+    </div>`).join("") || '<div class="mu">Chưa có ảnh review.</div>';
+}
+
+$("#gfilt").onclick = e => {
+  const k = e.target.dataset.k;
+  if (!k) return;
+  $$("#gfilt .chip").forEach(b => b.classList.toggle("on", b === e.target));
+  gal(k);
+};
+
+$("#gl").onclick = e => {
+  const card = e.target.closest(".gcard");
+  if (!card) return;
+  const item = G.find(x => x.img === card.dataset.img);
+  if (!item) return;
+  $("#mtitle").textContent = `Rank #${item.rank || "?"} · ${item.img} (${item.kind === "label" ? "Lỗi nhãn gốc BDD100K" : "Ca khó thật"})`;
+  $("#mimg").src = "./review/" + item.img;
+  $("#mnote").innerHTML = `<b>hard_score:</b> ${item.hard_score ?? "–"} · <span class="mu">${item.meta || ""}</span><br>${item.note || ""}`;
+  $("#modal").classList.add("on");
+};
+
+$("#pipe_img").onclick = () => {
+  $("#mtitle").textContent = "Sơ đồ toàn bộ Pipeline Active Learning & Kết quả 3 Nhánh (K5_L23_G053_V1)";
+  $("#mimg").src = "./static/full_pipeline_3_branches.png";
+  $("#mnote").innerHTML = "Luồng đầy đủ từ <code>YOLO26m.pt</code> → <code>Baseline M0 (71.85%)</code> → Vòng 1 (6 thí nghiệm) → 3 Nhánh Vòng 2–3 (Champion #1: <code>R3_mix70_4k = 73.66%</code>).";
+  $("#modal").classList.add("on");
+};
+
+$("#mclose").onclick = () => $("#modal").classList.remove("on");
+$("#modal").onclick = e => { if (e.target.id === "modal") $("#modal").classList.remove("on"); };
+window.addEventListener("keydown", e => { if (e.key === "Escape") $("#modal").classList.remove("on"); });
+
+initDemo();
+</script>
+</body>
+</html>
